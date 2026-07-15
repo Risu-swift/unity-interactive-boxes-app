@@ -2,9 +2,9 @@
     "name": "Level1.Phase1.Tests",
     "rootNamespace": "Level1.Phase1.Tests",
     "references": [
-        "Level1.Phase1",
-        "UnityEngine.TestRunner",
-        "UnityEditor.TestRunner"
+        "GUID:9c33b935e5dcc43c6a2a400f73bd0f63",
+        "GUID:27619889b8ba8c24980f49ee34dbb44a",
+        "GUID:0acc523941302664db1f4e527237feb3"
     ],
     "includePlatforms": [
         "Editor"
