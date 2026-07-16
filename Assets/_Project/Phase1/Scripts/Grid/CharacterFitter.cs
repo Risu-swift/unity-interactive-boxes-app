@@ -31,7 +31,12 @@ namespace Level1.Phase1
             Vector3 bottomCenter = (_corners[0] + _corners[3]) * 0.5f;
             float worldHeight = Vector3.Distance(_corners[0], _corners[1]);
 
-            _model.localScale = Vector3.one * (worldHeight * _heightFraction / _modelHeight);
+            // Compensate for parent scale (the world-space canvas is scaled ~0.01),
+            // so localScale still yields the intended WORLD height. Works parented
+            // under the scaled canvas or as a standalone scene object alike.
+            float parentScale = _model.parent != null ? _model.parent.lossyScale.y : 1f;
+            if (Mathf.Abs(parentScale) < 1e-6f) parentScale = 1f;
+            _model.localScale = Vector3.one * (worldHeight * _heightFraction / (_modelHeight * parentScale));
 
             Vector3 pos = bottomCenter;
             pos.z -= _cameraDepthOffset; // nudge toward the ortho camera to occlude the panel
