@@ -1,3 +1,4 @@
+// Interruptible sine-ease grid split animation (LitMotion).
 using System;
 using LitMotion;
 
@@ -14,6 +15,9 @@ namespace Level1.Phase1
     {
         public float ColSplit { get; private set; }
         public float RowSplit { get; private set; }
+
+        /// <summary>True while either split is still tweening.</summary>
+        public bool IsAnimating => _colHandle.IsActive() || _rowHandle.IsActive();
 
         readonly float _duration;
         readonly float _focusFraction;

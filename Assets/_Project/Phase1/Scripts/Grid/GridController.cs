@@ -18,6 +18,7 @@ namespace Level1.Phase1
         IReadOnlyList<IBox> _boxes;
         SplitAnimator _animator;
         bool _ready;
+        bool _wasAnimating;
 
         public void Construct(IFocusInput input, ITextProvider text, IReadOnlyList<IBox> boxes)
         {
@@ -25,8 +26,8 @@ namespace Level1.Phase1
             _boxes = boxes;
             _animator = new SplitAnimator(_animationDuration, _focusFraction);
 
-            foreach (var box in _boxes)
-                box.SetText(text.Get(box.TextId));
+            for (int i = 0; i < _boxes.Count; i++)
+                _boxes[i].SetText(text.Get(_boxes[i].TextId));
 
             ApplyLayout(); // even quarters before the first input
             _ready = true;
@@ -39,15 +40,21 @@ namespace Level1.Phase1
             if (_input.TryGetFocus(out var box))
                 _animator.Focus(box);
 
-            // ponytail: apply every frame — 4 rects is nothing, and it tracks the
-            // LitMotion-driven splits without change-detection bookkeeping.
-            ApplyLayout();
+            // Only touch the layout while a split is moving (plus one settle frame
+            // after it stops) — no per-frame canvas rebuilds when the grid is idle.
+            bool animating = _animator.IsAnimating;
+            if (animating || _wasAnimating) ApplyLayout();
+            _wasAnimating = animating;
         }
 
         void ApplyLayout()
         {
-            foreach (var box in _boxes)
+            // Indexed loop, not foreach: avoids boxing the IReadOnlyList enumerator each frame.
+            for (int i = 0; i < _boxes.Count; i++)
+            {
+                IBox box = _boxes[i];
                 box.ApplyRect(GridLayout.NormalizedRect(box.Id, _animator.ColSplit, _animator.RowSplit));
+            }
         }
 
         void OnDestroy() => _animator?.Dispose();
